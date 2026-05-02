@@ -1,0 +1,29 @@
+# docker-compose.yml
+# Starts the Guard Rails Agent (DBLlm) as a container
+#
+# Usage:
+#   docker compose up          ← start
+#   docker compose up -d       ← start in background
+#   docker compose down        ← stop
+#   docker compose logs -f     ← see live logs
+
+version: "3.9"
+
+services:
+  guard-rails-agent:
+    build:
+      context: ./backend        # folder containing the Dockerfile
+    image: guard-rails-dblm:latest
+    container_name: guard-rails-agent
+    ports:
+      - "8000:8000"             # host:container — access via localhost:8000
+    env_file:
+      - .env                    # reads your DBLM_* variables from .env
+    environment:
+      - PYTHONUNBUFFERED=1      # shows print() logs immediately in terminal
+    restart: unless-stopped     # auto-restart if container crashes
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
